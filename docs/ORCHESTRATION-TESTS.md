@@ -44,5 +44,5 @@
 - Worker-built check that requests `/` and an `/api/...` route and asserts each header.
 - `cd frontend && npm run build` — exit 0.
 
-**Status:** ☐ not started · ☑ in worker · ☐ in test · ☐ failed · ☐ merged
-**Notes:**
+**Status:** ☐ not started · ☐ in worker · ☐ in test · ☐ failed · ☑ merged
+**Notes:** Tester PASS (22/22 header checks, tsc 0, build 0). Manual step 2 (log in, no CSP console errors) not exercised by tester; human to check.
