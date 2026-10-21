@@ -1,7 +1,7 @@
 /**
  * In-memory mock backend for local frontend work while the Django backend
  * (docs/TASKS.md) doesn't exist yet. Active only when `MOCK_AUTH=true` (see
- * mock-auth.ts) — `proxyToBackend` in proxy.ts routes every request here
+ * auth-guard.ts) - `proxyToBackend` in proxy.ts routes every request here
  * instead of calling `BACKEND_API_URL`. State lives for the life of the dev
  * server process and resets on restart.
  *

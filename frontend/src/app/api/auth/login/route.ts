@@ -1,13 +1,24 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { BACKEND_API_URL } from '@/lib/api/backend';
 import { setAuthCookies } from '@/lib/api/proxy';
-import { MOCK_AUTH_ENABLED, MOCK_ACCESS_TOKEN, MOCK_REFRESH_TOKEN, MOCK_USER } from '@/lib/api/mock-auth';
+import {
+  MOCK_AUTH_ENABLED,
+  assertMockAuthAllowed,
+  isMockAuthConfigurationError,
+  mockAuthConfigurationErrorBody,
+} from '@/lib/api/auth-guard';
 
 export async function POST(req: NextRequest) {
   try {
+    assertMockAuthAllowed();
     const { email, password } = await req.json();
 
     if (MOCK_AUTH_ENABLED) {
+      // Dynamic import: the mock fixtures never enter the production module
+      // graph, and auth-guard.ts has already refused the bypass in production.
+      const { MOCK_ACCESS_TOKEN, MOCK_REFRESH_TOKEN, MOCK_USER } = await import(
+        '@/lib/api/mock-auth'
+      );
       const resp = NextResponse.json({
         success: true,
         data: {
@@ -60,7 +71,13 @@ export async function POST(req: NextRequest) {
     setAuthCookies(resp, data.data.accessToken, data.data.refreshToken);
 
     return resp;
-  } catch {
+  } catch (err) {
+    if (isMockAuthConfigurationError(err)) {
+      console.error('[api/auth/login]', err.message);
+      return NextResponse.json(mockAuthConfigurationErrorBody(err.message), {
+        status: 500,
+      });
+    }
     return NextResponse.json(
       { success: false, error: { message: 'Login failed' } },
       { status: 500 }

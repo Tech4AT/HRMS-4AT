@@ -1,7 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { BACKEND_API_URL } from '@/lib/api/backend';
 import { setAuthCookies, clearAuthCookies } from '@/lib/api/proxy';
-import { MOCK_AUTH_ENABLED, MOCK_ACCESS_TOKEN, MOCK_REFRESH_TOKEN } from '@/lib/api/mock-auth';
+import {
+  MOCK_AUTH_ENABLED,
+  assertMockAuthAllowed,
+  isMockAuthConfigurationError,
+  mockAuthConfigurationErrorBody,
+} from '@/lib/api/auth-guard';
 
 /**
  * Exchange the refresh cookie for a fresh token pair and re-set both cookies.
@@ -9,9 +14,26 @@ import { MOCK_AUTH_ENABLED, MOCK_ACCESS_TOKEN, MOCK_REFRESH_TOKEN } from '@/lib/
  * call this directly — it's here for an explicit "keep me signed in" nudge.
  */
 export async function POST(req: NextRequest) {
+  try {
+    assertMockAuthAllowed();
+  } catch (err) {
+    if (isMockAuthConfigurationError(err)) {
+      console.error('[api/auth/refresh]', err.message);
+      return NextResponse.json(mockAuthConfigurationErrorBody(err.message), {
+        status: 500,
+      });
+    }
+    throw err;
+  }
+
   const refreshToken = req.cookies.get('refreshToken')?.value;
 
   if (MOCK_AUTH_ENABLED) {
+    // Dynamic import: the mock fixtures never enter the production module
+    // graph, and auth-guard.ts has already refused the bypass in production.
+    const { MOCK_ACCESS_TOKEN, MOCK_REFRESH_TOKEN } = await import(
+      '@/lib/api/mock-auth'
+    );
     if (refreshToken !== MOCK_REFRESH_TOKEN) {
       const resp = NextResponse.json(
         { success: false, error: { message: 'No session' } },

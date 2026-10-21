@@ -6,11 +6,15 @@
  * before ever calling `BACKEND_API_URL` - the real login screen, AuthProvider,
  * and cookie-based session flow all run unmodified against these fake values.
  *
+ * DEVELOPMENT ONLY. The enable flag lives in `auth-guard.ts`, which refuses
+ * the bypass outright when `NODE_ENV=production`. This module must therefore
+ * only ever be reached through a dynamic `import()` on the guarded mock
+ * branch - never a static import - so the mock user and the static mock
+ * tokens stay out of the production module graph.
+ *
  * Remove all `MOCK_AUTH_ENABLED` branches (and this file) once the real
  * backend's `/auth/*` and `/users/me` endpoints are live.
  */
-export const MOCK_AUTH_ENABLED = process.env.MOCK_AUTH === 'true';
-
 export const MOCK_ACCESS_TOKEN = 'mock-access-token';
 export const MOCK_REFRESH_TOKEN = 'mock-refresh-token';
 
