@@ -29,8 +29,8 @@
 - Worker-built test that fails if mock auth is enabled under production.
 - `cd frontend && npx tsc --noEmit` — exit 0.
 
-**Status:** ☐ not started · ☑ in worker · ☐ in test · ☐ failed · ☐ merged
-**Notes:**
+**Status:** ☐ not started · ☐ in worker · ☐ in test · ☐ failed · ☑ merged
+**Notes:** Tester#1 PASS on b67f09d; retest PASS on final b79810b (40/40 tests, tsc 0, build 0, prod start with MOCK_AUTH=true exits 1). Open: Jenkins check for box .env moved to T07.
 
 ## [T03] Security headers
 
