@@ -6,7 +6,7 @@
  * before ever calling `BACKEND_API_URL` - the real login screen, AuthProvider,
  * and cookie-based session flow all run unmodified against these fake values.
  *
- * DEVELOPMENT ONLY. The enable flag lives in `mock-guard.ts`, which refuses
+ * DEVELOPMENT ONLY. The enable flag lives in `auth-guard.ts`, which refuses
  * the bypass outright when `NODE_ENV=production`. This module must therefore
  * only ever be reached through a dynamic `import()` on the guarded mock
  * branch - never a static import - so the mock user and the static mock

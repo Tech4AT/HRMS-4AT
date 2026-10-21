@@ -6,7 +6,7 @@ import {
   assertMockAuthAllowed,
   isMockAuthConfigurationError,
   mockAuthConfigurationErrorBody,
-} from '@/lib/api/mock-guard';
+} from '@/lib/api/auth-guard';
 
 /**
  * Exchange the refresh cookie for a fresh token pair and re-set both cookies.
@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
 
   if (MOCK_AUTH_ENABLED) {
     // Dynamic import: the mock fixtures never enter the production module
-    // graph, and mock-guard.ts has already refused the bypass in production.
+    // graph, and auth-guard.ts has already refused the bypass in production.
     const { MOCK_ACCESS_TOKEN, MOCK_REFRESH_TOKEN } = await import(
       '@/lib/api/mock-auth'
     );

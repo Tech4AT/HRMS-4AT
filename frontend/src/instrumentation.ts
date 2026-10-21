@@ -1,4 +1,4 @@
-import { assertMockAuthAllowed } from '@/lib/api/mock-guard';
+import { assertMockAuthAllowed } from '@/lib/api/auth-guard';
 
 /**
  * Runs once when the Next.js server instance starts, before it is ready to
@@ -11,7 +11,7 @@ import { assertMockAuthAllowed } from '@/lib/api/mock-guard';
  * fails here - loudly, at startup - instead of serving an open door.
  *
  * The same check also runs on every request that can reach the mock branch
- * (see `src/lib/api/mock-guard.ts` and the route handlers under
+ * (see `src/lib/api/auth-guard.ts` and the route handlers under
  * `src/app/api/**`), so the server cannot be left running in that state even
  * if this hook is bypassed.
  */

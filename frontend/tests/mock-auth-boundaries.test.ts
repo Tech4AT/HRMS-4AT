@@ -91,11 +91,21 @@ test('no source file statically imports the mock modules', () => {
   assert.deepEqual(offenders, []);
 });
 
+test('DATA-08: no production path statically imports a mock module', () => {
+  // The standards' check for DATA-08 is
+  //   git grep -lE "from ['\"].*mock" -- frontend/src/app
+  // which must come back empty.
+  const offenders = sourceFiles().filter((file) =>
+    /from\s+['"][^'"]*mock/i.test(stripComments(read(file))),
+  );
+  assert.deepEqual(offenders, []);
+});
+
 test('the bypass flag is read in exactly one place', () => {
   const readers = sourceFiles().filter((file) =>
     /\bMOCK_AUTH\b/.test(stripComments(read(file))),
   );
-  assert.deepEqual(readers, ['src/lib/api/mock-guard.ts']);
+  assert.deepEqual(readers, ['src/lib/api/auth-guard.ts']);
 });
 
 test('every mock-reachable entry point calls the guard', () => {
@@ -133,7 +143,7 @@ test('the proxy loads the mock backend with a dynamic import', () => {
 });
 
 test('the enable flag lives in the guard, not in the mock fixtures', () => {
-  const guard = read('src/lib/api/mock-guard.ts');
+  const guard = read('src/lib/api/auth-guard.ts');
   assert.match(guard, /export const MOCK_AUTH_ENABLED/);
   assert.equal(/export const MOCK_AUTH_ENABLED/.test(read('src/lib/api/mock-auth.ts')), false);
   assert.equal(/MOCK_AUTH_ENABLED/.test(read('src/lib/api/mock-data.ts')), false);

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { BACKEND_API_URL } from './backend';
-import { MOCK_AUTH_ENABLED, assertMockAuthAllowed } from './mock-guard';
+import { MOCK_AUTH_ENABLED, assertMockAuthAllowed } from './auth-guard';
 
 const ACCESS_MAX_AGE = 15 * 60; // 15 minutes — matches the access-token JWT
 const REFRESH_MAX_AGE = 7 * 24 * 60 * 60; // 7 days — matches the refresh-token JWT
@@ -84,7 +84,7 @@ export async function proxyToBackend(
   if (MOCK_AUTH_ENABLED) {
     // Dynamic imports on purpose: the mock fixtures and the mock backend stay
     // out of the production module graph and are never loaded at runtime
-    // there (mock-guard.ts refuses the bypass when NODE_ENV=production).
+    // there (auth-guard.ts refuses the bypass when NODE_ENV=production).
     const { MOCK_REFRESH_TOKEN } = await import('./mock-auth');
     const { handleMockRequest } = await import('./mock-data');
     if (req.cookies.get('refreshToken')?.value !== MOCK_REFRESH_TOKEN) {

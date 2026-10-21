@@ -10,7 +10,7 @@ import {
   isMockAuthRequested,
   isProduction,
   mockAuthConfigurationErrorBody,
-} from '../src/lib/api/mock-guard';
+} from '../src/lib/api/auth-guard';
 
 test('the bypass is requested only by MOCK_AUTH=true', () => {
   assert.equal(isMockAuthRequested({ MOCK_AUTH: 'true' }), true);

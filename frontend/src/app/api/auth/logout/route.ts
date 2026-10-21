@@ -6,7 +6,7 @@ import {
   assertMockAuthAllowed,
   isMockAuthConfigurationError,
   mockAuthConfigurationErrorBody,
-} from '@/lib/api/mock-guard';
+} from '@/lib/api/auth-guard';
 
 export async function POST(req: NextRequest) {
   try {

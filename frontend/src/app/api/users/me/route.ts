@@ -5,7 +5,7 @@ import {
   assertMockAuthAllowed,
   isMockAuthConfigurationError,
   mockAuthConfigurationErrorBody,
-} from '@/lib/api/mock-guard';
+} from '@/lib/api/auth-guard';
 
 export async function PATCH(req: NextRequest) {
   try {
@@ -14,7 +14,7 @@ export async function PATCH(req: NextRequest) {
 
     if (MOCK_AUTH_ENABLED) {
       // Dynamic import: the mock fixtures never enter the production module
-      // graph, and mock-guard.ts has already refused the bypass in production.
+      // graph, and auth-guard.ts has already refused the bypass in production.
       const { MOCK_USER } = await import('@/lib/api/mock-auth');
       return NextResponse.json({
         success: true,
