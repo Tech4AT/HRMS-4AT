@@ -46,3 +46,37 @@
 
 **Status:** ☐ not started · ☐ in worker · ☐ in test · ☐ failed · ☑ merged
 **Notes:** Tester PASS (22/22 header checks, tsc 0, build 0). Manual step 2 (log in, no CSP console errors) not exercised by tester; human to check.
+
+## [T05] Throttle every unauthenticated endpoint
+
+**Goal:** no public endpoint can be hammered without limit.
+
+**Manual checks (for the human):**
+1. Call the password-setup check endpoint repeatedly with a bad token; after the configured rate it returns HTTP 429.
+2. Normal login, token refresh and logout still work for a real user.
+
+**Automated checks:**
+- Worker-built pytest that drives each public endpoint to 429.
+- Guard test fails if a new `AllowAny` view has no throttle scope.
+- `cd backend && pytest` — 0 failures; `ruff check` and `black --check` clean on touched files.
+
+**Status:** ☐ not started · ☑ in worker · ☐ in test · ☐ failed · ☐ merged
+**Notes:**
+
+## [T04] One backend port (8000) everywhere; base URLs fail fast in production
+
+**Goal:** the backend listens on 8000 in every environment, and a missing URL setting stops production instead of silently pointing at localhost.
+
+**Manual checks (for the human):**
+1. Dockerfile, both entrypoints, Jenkinsfile, `.env.example` files and docs all say 8000 for the backend and 3001 for the frontend.
+2. Start the frontend in production without `BACKEND_API_URL`; it refuses with a clear error.
+3. Start Django with prod settings without `FRONTEND_ORIGIN`; it refuses with a clear error.
+4. `frontend/.env.example` documents `TLS_ENABLED=false`.
+
+**Automated checks:**
+- `git grep -nE "localhost:3000|:3000/" -- backend frontend/src frontend/.env.example` — expect no hits.
+- Worker-built tests for both fail-fast checks.
+- `cd backend && pytest`, `cd frontend && npm test && npx tsc --noEmit` — all pass.
+
+**Status:** ☐ not started · ☑ in worker · ☐ in test · ☐ failed · ☐ merged
+**Notes:**
