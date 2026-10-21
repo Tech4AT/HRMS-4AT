@@ -1,12 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { proxyToBackend, setAuthCookies, clearAuthCookies } from '@/lib/api/proxy';
-import { MOCK_AUTH_ENABLED, MOCK_USER } from '@/lib/api/mock-auth';
+import {
+  MOCK_AUTH_ENABLED,
+  assertMockAuthAllowed,
+  isMockAuthConfigurationError,
+  mockAuthConfigurationErrorBody,
+} from '@/lib/api/mock-guard';
 
 export async function PATCH(req: NextRequest) {
   try {
+    assertMockAuthAllowed();
     const payload = await req.json();
 
     if (MOCK_AUTH_ENABLED) {
+      // Dynamic import: the mock fixtures never enter the production module
+      // graph, and mock-guard.ts has already refused the bypass in production.
+      const { MOCK_USER } = await import('@/lib/api/mock-auth');
       return NextResponse.json({
         success: true,
         data: {
@@ -55,7 +64,13 @@ export async function PATCH(req: NextRequest) {
     }
 
     return resp;
-  } catch {
+  } catch (err) {
+    if (isMockAuthConfigurationError(err)) {
+      console.error('[api/users/me]', err.message);
+      return NextResponse.json(mockAuthConfigurationErrorBody(err.message), {
+        status: 500,
+      });
+    }
     return NextResponse.json(
       { success: false, error: { message: 'Failed to update profile' } },
       { status: 500 }
