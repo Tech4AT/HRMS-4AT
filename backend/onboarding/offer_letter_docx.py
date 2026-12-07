@@ -10,7 +10,7 @@ import logging
 import tempfile
 from pathlib import Path
 
-from docxtpl import DocxTemplate
+from docform import DocxTemplate
 
 logger = logging.getLogger(__name__)
 

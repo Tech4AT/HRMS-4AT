@@ -1069,7 +1069,7 @@ def _set_as_default(template):
 def _validate_uploaded_docx(file_obj):
     """Fail fast at upload time rather than only discovering a broken file
     the first time someone tries to generate a letter from it."""
-    from docxtpl import DocxTemplate
+    from docform import DocxTemplate
 
     from .offer_letter_docx import DocxRenderError
 
